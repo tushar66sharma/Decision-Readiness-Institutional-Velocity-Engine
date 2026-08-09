@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Think9 Brain</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Think9 <span>Brain</span></h1>
+    <p class="tag">Decision memory for a multi-brand operator</p>
+    <p class="synthetic">All data shown is SYNTHETIC. No real Think9 information is represented.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="ask">
+    <label for="persona">Ask as</label>
+    <select id="persona"></select>
+    <p id="persona-note" class="persona-note" hidden></p>
+
+    <label for="q">Question</label>
+    <div class="row">
+      <input id="q" type="text" autocomplete="off"
+             placeholder="Why did we stop using Meridian Botanicals?">
+      <button id="go">Ask</button>
+    </div>
+
+    <div class="examples">
+      <span>Try:</span>
+      <button class="chip" data-persona="p_priya"
+              data-q="Why did we stop using Meridian Botanicals?">Decision reconstruction</button>
+      <button class="chip" data-persona="p_dev"
+              data-q="Has another Think9 brand run a multi-SKU launch?">Cross-brand precedent</button>
+      <button class="chip" data-persona="p_kavya"
+              data-q="Is the Solstice SPF 50 claim still valid?">Temporal validity</button>
+      <button class="chip" data-persona="p_dev"
+              data-q="What is our policy on submarine procurement in Antarctica?">Abstention</button>
+      <button class="chip" data-persona="p_dev"
+              data-q="What is our contribution margin floor and brand wind-down criteria?">Permission boundary</button>
+    </div>
+  </section>
+
+  <section id="status" class="status" hidden></section>
+  <section id="results"></section>
+
+  <details class="trace-wrap">
+    <summary>Agent trace &amp; audit</summary>
+    <pre id="trace"></pre>
+  </details>
+
+</main>
+
+<footer class="wrap">
+  <p>Prototype for the Think9 AI &amp; Intelligence Challenge — Track 3.
+     Deterministic mode by default; no external network calls.
+     External links and images are deliberately not rendered
+     (data-exfiltration control).</p>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
