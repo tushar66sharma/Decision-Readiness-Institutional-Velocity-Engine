@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.pdm.toml
+.pdm.lock
+.pyre/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+*.pgdump
+
+# Build / Distribution
+dist/
+build/
+*.egg-info/
+pip-wheel-metadata/
+
+# Test artifacts
+.test-results/
+coverage.xml
+
+# Node (if frontend tooling added)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Mermaid rendered outputs (regenerated from .mmd source)
+Workflow_Diagrams/rendered/
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Profiling
+*.prof
+*.pstats
