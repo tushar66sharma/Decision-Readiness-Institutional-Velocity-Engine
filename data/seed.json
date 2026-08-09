@@ -1,0 +1,71 @@
+{
+  "_comment": "SYNTHETIC DATA. All brands, people, suppliers and events below are fictional and were invented for this prototype. No real or confidential Think9 information is represented here.",
+  "_generated_for": "Think9 AI & Intelligence Challenge - Track 3 - Think9 Brain prototype",
+
+  "brands": [
+    {
+      "brand_id": "vanya",
+      "name": "Vanya",
+      "category": "Ayurvedic hair care",
+      "channel": "D2C + marketplace",
+      "price_tier": "mass-premium",
+      "launched": "2024-06-01",
+      "notes": "SYNTHETIC. Oldest brand in the synthetic portfolio; most decision history."
+    },
+    {
+      "brand_id": "solstice",
+      "name": "Solstice",
+      "category": "Sun care / SPF skincare",
+      "channel": "D2C + quick-commerce",
+      "price_tier": "premium",
+      "launched": "2025-08-01",
+      "notes": "SYNTHETIC. Regulated-claims exposure is high in this category."
+    },
+    {
+      "brand_id": "brewhaus",
+      "name": "Brewhaus",
+      "category": "Functional cold-brew beverages",
+      "channel": "quick-commerce + modern trade",
+      "price_tier": "premium",
+      "launched": "2026-03-01",
+      "notes": "SYNTHETIC. Newest brand; the 'new employee with no context' persona lives here."
+    }
+  ],
+
+  "people": [
+    { "person_id": "p_priya",  "name": "Priya Raghavan", "role": "Head of Sourcing",        "scope": "portfolio", "teams": ["sourcing"] },
+    { "person_id": "p_arjun",  "name": "Arjun Mehta",    "role": "Brand Lead",              "scope": "vanya",     "teams": ["brand_vanya"] },
+    { "person_id": "p_kavya",  "name": "Kavya Iyer",     "role": "Brand Lead",              "scope": "solstice",  "teams": ["brand_solstice"] },
+    { "person_id": "p_rohan",  "name": "Rohan Desai",    "role": "Brand Lead",              "scope": "brewhaus",  "teams": ["brand_brewhaus"] },
+    { "person_id": "p_neha",   "name": "Neha Kulkarni",  "role": "Legal Counsel",           "scope": "portfolio", "teams": ["legal"] },
+    { "person_id": "p_sameer", "name": "Sameer Bhatt",   "role": "Head of Growth",          "scope": "portfolio", "teams": ["growth"] },
+    { "person_id": "p_ananya", "name": "Ananya Rao",     "role": "Consumer Insights Lead",  "scope": "portfolio", "teams": ["insights"] },
+    { "person_id": "p_vikram", "name": "Vikram Nair",    "role": "Chief Financial Officer", "scope": "portfolio", "teams": ["leadership", "finance"] },
+    { "person_id": "p_meera",  "name": "Meera Joshi",    "role": "Ops Manager",             "scope": "portfolio", "teams": ["ops", "sourcing"] },
+    { "person_id": "p_dev",    "name": "Dev Sharma",     "role": "Associate Brand Manager", "scope": "brewhaus",  "teams": ["brand_brewhaus"],
+      "notes": "SYNTHETIC. Joined 2026-07-20. The 'new joiner' persona used in the demo script - has no institutional context by construction." }
+  ],
+
+  "groups": [
+    { "group_id": "g_all",        "name": "All Think9",            "members": ["p_priya","p_arjun","p_kavya","p_rohan","p_neha","p_sameer","p_ananya","p_vikram","p_meera","p_dev"] },
+    { "group_id": "g_sourcing",   "name": "Sourcing",              "members": ["p_priya","p_meera"] },
+    { "group_id": "g_legal",      "name": "Legal",                 "members": ["p_neha"] },
+    { "group_id": "g_leadership", "name": "Leadership",            "members": ["p_vikram","p_priya"] },
+    { "group_id": "g_vanya",      "name": "Brand team - Vanya",    "members": ["p_arjun","p_sameer","p_ananya"] },
+    { "group_id": "g_solstice",   "name": "Brand team - Solstice", "members": ["p_kavya","p_sameer","p_ananya"] },
+    { "group_id": "g_brewhaus",   "name": "Brand team - Brewhaus", "members": ["p_rohan","p_dev","p_sameer","p_ananya"] }
+  ],
+
+  "suppliers": [
+    { "supplier_id": "s_meridian", "name": "Meridian Botanicals", "supplies": "Amla and bhringraj extracts",  "notes": "SYNTHETIC" },
+    { "supplier_id": "s_kaveri",   "name": "Kaveri Naturals",     "supplies": "Botanical extracts, cold-pressed oils", "notes": "SYNTHETIC" },
+    { "supplier_id": "s_trident",  "name": "Trident Extracts",    "supplies": "Standardised herbal actives",  "notes": "SYNTHETIC" }
+  ],
+
+  "demo_personas": {
+    "_comment": "Used by the permission-boundary test. Same query, different identity, different visible evidence.",
+    "new_joiner":     { "person_id": "p_dev",    "expectation": "Sees portfolio-level ratified memory and Brewhaus content. Must NOT see restricted margin decision." },
+    "sourcing_lead":  { "person_id": "p_priya",  "expectation": "Sees sourcing history across brands AND the restricted margin decision (member of leadership)." },
+    "brand_lead_sol": { "person_id": "p_kavya",  "expectation": "Sees Solstice + portfolio. Must NOT see the restricted margin decision." }
+  }
+}
