@@ -1,0 +1,342 @@
+{
+  "_comment": "SYNTHETIC. Ratified Decision Records - the structured memory layer. These represent decisions previously extracted from the raw corpus by the Decision Extraction Agent and RATIFIED by a named human owner. The prototype also demonstrates live extraction of a NEW decision from raw text, to show the write path end to end.",
+
+  "_schema_notes": {
+    "valid_from / valid_until": "VALID TIME (Fowler: 'actual time') - when the decision governs the business.",
+    "recorded_at / recorded_until": "TRANSACTION TIME (Fowler: 'record time') - when Think9 believed it. Postgres has no native system-versioning, so we maintain this axis ourselves.",
+    "supersedes": "PROV-O prov:wasRevisionOf. Predecessor becomes non-authoritative.",
+    "amends": "Predecessor REMAINS authoritative; this refines it. Distinct from supersedes - a single boolean flag would be insufficient.",
+    "authoritative": "DERIVED, never stored. A decision is authoritative at (valid V, recorded R) iff its ranges contain V and R and no wasRevisionOf successor is itself authoritative at (V, R)."
+  },
+
+  "decisions": [
+    {
+      "decision_id": "dec_001",
+      "brand_id": "vanya",
+      "domain": "sourcing",
+      "title": "Contract Meridian Botanicals as primary extract supplier for Vanya",
+      "problem": "Vanya is scaling from ~4,000 to a target 18,000 units/month. Spot-purchased amla and bhringraj extract cannot support the ramp. A contracted primary supplier is required.",
+      "decision": "Contract Meridian Botanicals as primary supplier for amla and bhringraj extracts, initial term 12 months.",
+      "rationale": "Lowest unit cost of the three candidates at Rs 1,180/kg, roughly 12% below Kaveri. Sample COA passed spec. MOQ of 200kg is manageable at current run rate. Single-facility risk judged acceptable because only ~14% of annual requirement was being contracted in this first tranche.",
+      "alternatives": [
+        { "option": "Kaveri Naturals", "why_rejected": "Unit cost ~12% higher (Rs 1,320/kg), which flows to ~90 paise per unit at current formulation. Margin at launch was tight." },
+        { "option": "Trident Extracts", "why_rejected": "MOQ of 500kg equals roughly four months of inventory at current run rate. Working capital cost unattractive." },
+        { "option": "Continue spot purchasing", "why_rejected": "Cannot support the volume ramp with any supply predictability." }
+      ],
+      "assumptions": [
+        { "assumption": "Meridian holds delivered lead time at or near the quoted 21 days. Revisit if it drifts materially above 30.", "still_holds": false, "invalidated_by": "dec_002", "note": "This assumption failed. It is the single reason the decision was reversed." },
+        { "assumption": "Single-facility exposure is acceptable at 14% of annual requirement.", "still_holds": false, "invalidated_by": "dec_002" }
+      ],
+      "participants": ["p_priya", "p_meera", "p_arjun"],
+      "approver_id": "p_priya",
+      "decided_on": "2024-11-08",
+      "valid_from": "2024-11-15T00:00:00+05:30",
+      "valid_until": "2025-09-30T23:59:59+05:30",
+      "recorded_at": "2024-11-08T00:00:00+05:30",
+      "recorded_until": null,
+      "status": "superseded",
+      "confidence": "high",
+      "expected_outcome": "Reliable extract supply at the lowest available unit cost through the volume ramp.",
+      "actual_outcome": "Lead time degraded from 23 days (Q4 FY25) to 34 (Q1 FY26) to 45 (Q2 FY26). Caused a 12-day stockout on hair oil 200ml (Aug 2025, ~1,400 units estimated lost sell-through) and a two-month deferral of the bhringraj serum launch. The 12% unit cost saving was outweighed by the cost of unreliability.",
+      "source_documents": ["doc_001"],
+      "supersedes": [],
+      "superseded_by": "dec_002",
+      "sensitivity": "brand_confidential",
+      "acl_groups": ["g_sourcing", "g_vanya"]
+    },
+    {
+      "decision_id": "dec_002",
+      "brand_id": "vanya",
+      "domain": "sourcing",
+      "title": "Discontinue Meridian Botanicals; contract Kaveri Naturals for Vanya",
+      "problem": "The lead-time assumption underpinning the Nov 2024 Meridian decision has failed. Delivered lead time reached 45 days against a 21-day quote, causing a stockout and a deferred launch.",
+      "decision": "Discontinue Meridian Botanicals as primary extract supplier. Contract Kaveri Naturals effective 1 October 2025, with a contractual lead-time service credit if delivered lead time exceeds 30 days averaged over a quarter. Do not renew the Meridian term expiring 14 November 2025.",
+      "rationale": "Two realised failures in a single quarter (12-day stockout, deferred serum launch) exceeded the value of the ~12% unit cost saving. Kaveri offers a two-facility footprint and, unlike the original Meridian arrangement, a contractual remedy for lead-time failure.",
+      "alternatives": [
+        { "option": "Stay with Meridian, carry safety stock", "why_rejected": "An extra 45 days of extract inventory ties up working capital and does not address reliability or the single-facility exposure." },
+        { "option": "Dual-source: retain Meridian, add a second supplier", "why_rejected": "Two COA streams and two batch-traceability chains duplicate QA overhead at a volume that does not yet justify it. Revisit above 40,000 units/month." },
+        { "option": "Trident Extracts", "why_rejected": "MOQ of 500kg still unattractive on working capital even at the higher run rate." }
+      ],
+      "assumptions": [
+        { "assumption": "The contractual lead-time service credit gives Kaveri a real incentive to hold 25 days.", "still_holds": true, "last_checked": "2026-06-30" },
+        { "assumption": "Two-facility footprint provides adequate supply redundancy.", "still_holds": true, "last_checked": "2026-06-30" }
+      ],
+      "participants": ["p_priya", "p_meera", "p_arjun"],
+      "approver_id": "p_priya",
+      "decided_on": "2025-09-12",
+      "valid_from": "2025-10-01T00:00:00+05:30",
+      "valid_until": null,
+      "recorded_at": "2025-09-12T00:00:00+05:30",
+      "recorded_until": null,
+      "status": "active",
+      "confidence": "high",
+      "expected_outcome": "Delivered lead time at or below 30 days; no stockouts attributable to extract supply.",
+      "actual_outcome": "Delivered lead time averaged 26 days across Q3 FY26-Q1 FY27. No extract-attributable stockouts since changeover.",
+      "source_documents": ["doc_002", "doc_011"],
+      "supersedes": ["dec_001"],
+      "superseded_by": null,
+      "sensitivity": "brand_confidential",
+      "acl_groups": ["g_sourcing", "g_vanya"]
+    },
+    {
+      "decision_id": "dec_003",
+      "brand_id": null,
+      "domain": "legal",
+      "title": "Claims substantiation standard v1 - ingredient-level evidence acceptable",
+      "problem": "Think9 brands need a consistent internal evidentiary standard for efficacy claims on pack and in advertising, written against the ASCI code and the Consumer Protection Act 2019.",
+      "decision": "Permit 'clinically tested' claims supported by a controlled human study on EITHER the finished formulation OR the principal active ingredient at the concentration used, provided the on-pack qualifier states the basis.",
+      "rationale": "Ingredient-level evidence was judged adequate where our formulation concentration meets or exceeds the study concentration, and where the qualifier prevents the consumer being misled about what was tested.",
+      "alternatives": [
+        { "option": "Require finished-formulation studies for all efficacy claims", "why_rejected": "Judged disproportionate in 2024 given portfolio composition and the cost/time of finished-formulation studies at early brand scale." }
+      ],
+      "assumptions": [
+        { "assumption": "Ingredient-level substantiation will remain defensible under ASCI scrutiny.", "still_holds": false, "invalidated_by": "dec_004" }
+      ],
+      "participants": ["p_neha"],
+      "approver_id": "p_neha",
+      "decided_on": "2024-04-22",
+      "valid_from": "2024-04-22T00:00:00+05:30",
+      "valid_until": "2025-06-29T23:59:59+05:30",
+      "recorded_at": "2024-04-22T00:00:00+05:30",
+      "recorded_until": null,
+      "status": "superseded",
+      "confidence": "high",
+      "expected_outcome": "Consistent, defensible claims across brands without imposing finished-formulation study costs at early scale.",
+      "actual_outcome": "Superseded June 2025 after enforcement attention increased and the portfolio expanded into sun care, where the claim and the tested property are directly measurable on the finished product.",
+      "source_documents": ["doc_003"],
+      "supersedes": [],
+      "superseded_by": "dec_004",
+      "sensitivity": "public_internal",
+      "acl_groups": ["g_all"]
+    },
+    {
+      "decision_id": "dec_004",
+      "brand_id": null,
+      "domain": "legal",
+      "title": "Claims substantiation standard v2 - finished-formulation study required",
+      "problem": "Ingredient-level substantiation has been challenged where the finished formulation differs materially from the study vehicle, and the portfolio now includes sun care where SPF is directly measurable on the finished product.",
+      "decision": "'Clinically tested' and 'clinically proven' claims require a controlled human study ON THE FINISHED FORMULATION, with a matching endpoint and an on-pack qualifier stating sample size and duration. Ingredient-level substantiation is no longer sufficient for these claims. SPF numbers require in-vivo testing on the finished formulation; there is no ingredient-level route.",
+      "rationale": "Increased enforcement attention on efficacy claims in personal care, plus portfolio expansion into a category where a weaker standard is not defensible.",
+      "alternatives": [
+        { "option": "Retain v1 with a sun-care carve-out", "why_rejected": "A per-category standard is harder to apply consistently and creates a route for the weaker standard to persist by default." }
+      ],
+      "assumptions": [
+        { "assumption": "All pack copy approved under v1 relying on ingredient-level substantiation will be re-reviewed before the next print run.", "still_holds": false, "last_checked": "2026-08-01", "note": "This transition obligation appears not to have been fully executed. See dec_005." }
+      ],
+      "participants": ["p_neha"],
+      "approver_id": "p_neha",
+      "decided_on": "2025-06-30",
+      "valid_from": "2025-06-30T00:00:00+05:30",
+      "valid_until": null,
+      "recorded_at": "2025-06-30T00:00:00+05:30",
+      "recorded_until": null,
+      "status": "active",
+      "confidence": "high",
+      "expected_outcome": "Defensible efficacy claims across all brands; affected v1-era SKUs re-reviewed by 31 July 2025.",
+      "actual_outcome": null,
+      "source_documents": ["doc_004"],
+      "supersedes": ["dec_003"],
+      "superseded_by": null,
+      "sensitivity": "public_internal",
+      "acl_groups": ["g_all"]
+    },
+    {
+      "decision_id": "dec_005",
+      "brand_id": "solstice",
+      "domain": "marketing",
+      "title": "Approve 'Clinically proven SPF 50 protection' front-of-pack copy",
+      "problem": "Print deadline for the Solstice SPF 50 Daily Defence relaunch pack required copy lock by end of January 2026.",
+      "decision": "Approve front-of-pack copy 'Clinically proven SPF 50 protection' with an ingredient qualifier naming the 3% ferulic acid complex. Release to print 5 February 2026.",
+      "rationale": "Assessed as supportable on ingredient-level evidence, on the basis of a published study of the ferulic acid complex at the concentration used in the formulation.",
+      "alternatives": [
+        { "option": "Hold the print run pending a finished-formulation study", "why_rejected": "Judged unnecessary under the claims standard as understood at the time; would have missed the print deadline." }
+      ],
+      "assumptions": [
+        { "assumption": "Ingredient-level substantiation satisfies the Think9 claims standard for a 'clinically proven' claim.", "still_holds": false, "note": "CRITICAL: this assumption was drawn from claims standard v1 (dec_003), which had been superseded seven months earlier by dec_004. Under dec_004, an SPF number requires in-vivo testing on the finished formulation and there is no ingredient-level route." }
+      ],
+      "participants": ["p_kavya", "p_sameer"],
+      "approver_id": "p_kavya",
+      "decided_on": "2026-01-19",
+      "valid_from": "2026-02-05T00:00:00+05:30",
+      "valid_until": null,
+      "recorded_at": "2026-01-19T00:00:00+05:30",
+      "recorded_until": null,
+      "status": "disputed",
+      "confidence": "low",
+      "expected_outcome": "Compliant pack copy released to print on schedule.",
+      "actual_outcome": null,
+      "source_documents": ["doc_005"],
+      "supersedes": [],
+      "superseded_by": null,
+      "informed_by": ["dec_003"],
+      "_informed_by_note": "PROV-O wasDerivedFrom. dec_005 explicitly cites the April 2024 claims standard (dec_003) as its basis. Recording this as DATA rather than as application logic is what lets BOTH backends detect the stale basis identically: dec_003's validity ended 2025-06-29, seven months before dec_005 was recorded.",
+      "conflicts_with": ["dec_004"],
+      "conflict_note": "Rests on superseded policy dec_003. Legal was not present at the review and did not respond before print. Requires human legal review - the system must flag, not adjudicate.",
+      "sensitivity": "public_internal",
+      "acl_groups": ["g_solstice", "g_all"]
+    },
+    {
+      "decision_id": "dec_006",
+      "brand_id": "vanya",
+      "domain": "marketing",
+      "title": "Launch Vanya range expansion with a single hero SKU rather than a five-SKU portfolio launch",
+      "problem": "Five formulations were production-ready. Launch all simultaneously, or lead with one?",
+      "decision": "Launch hair oil 200ml as the hero SKU with 100% of acquisition spend behind it for eight weeks, then add SKUs at intervals.",
+      "rationale": "Unaided brand awareness was near zero, so a five-SKU PDP asks a first-time buyer to choose before having reason to trust the brand. Splitting the budget across five SKUs would put per-SKU media below the level at which a creative test can be read with confidence.",
+      "alternatives": [
+        { "option": "Simultaneous five-SKU portfolio launch", "why_rejected": "Budget fragmentation would produce five underpowered experiments rather than one adequately powered one. Range-signalling judged less valuable than trust-building at zero awareness." }
+      ],
+      "assumptions": [
+        { "assumption": "Unaided brand awareness is near zero, so trust-building beats range-signalling.", "still_holds": true },
+        { "assumption": "Rs 1.4L per SKU per month is below creative-test readability. ESTIMATE, never validated.", "still_holds": null, "note": "Flagged for validation at the time and still not validated as of Aug 2026. Carried into dec_007 as an open question." },
+        { "assumption": "Sequencing SKUs compounds on the hero SKU's audience.", "still_holds": false, "invalidated_by": "dec_007", "note": "Shampoo at week 8 did not inherit the hero SKU's conversion rate." }
+      ],
+      "participants": ["p_arjun", "p_sameer", "p_ananya"],
+      "approver_id": "p_arjun",
+      "decided_on": "2025-03-11",
+      "valid_from": "2025-04-01T00:00:00+05:30",
+      "valid_until": null,
+      "recorded_at": "2025-03-11T00:00:00+05:30",
+      "recorded_until": null,
+      "status": "active",
+      "confidence": "medium",
+      "expected_outcome": "Faster payback on acquisition spend than a split-budget portfolio launch, at the cost of deferred revenue from four SKUs.",
+      "actual_outcome": "Contribution-margin payback reached in week 11. Creative readability reached in ~9 days per test. However the sequencing-compounds assumption failed, and deferred revenue cost more in working-capital terms than modelled. No counterfactual exists - this is one measured arm, not a controlled comparison.",
+      "source_documents": ["doc_006", "doc_007"],
+      "supersedes": [],
+      "superseded_by": null,
+      "generalizes_to": "gl_001",
+      "sensitivity": "public_internal",
+      "acl_groups": ["g_vanya", "g_all"]
+    },
+    {
+      "decision_id": "dec_007",
+      "brand_id": "solstice",
+      "domain": "sourcing",
+      "title": "Contract Kaveri Naturals for Solstice botanical actives",
+      "problem": "Solstice requires a contracted supplier for botanical actives in the Daily Defence and after-sun lines, at roughly one third of Vanya's volume.",
+      "decision": "Contract Kaveri Naturals effective 1 March 2026 with a lead-time service credit and a day-one supplier scorecard. Accept non-preferential pricing tier at current volume.",
+      "rationale": "Applies the transferable lesson from the Vanya supplier reversal - which was not 'Kaveri is the right supplier' but 'do not select on a quoted lead time with no delivered history and no contractual remedy'.",
+      "alternatives": [
+        { "option": "Run a fresh three-supplier tender", "why_rejected": "Kaveri now has 5 quarters of delivered performance history with Think9, which is worth more than a fresh quote from an unproven supplier." }
+      ],
+      "assumptions": [
+        { "assumption": "Kaveri's two-facility footprint gives enough redundancy for a seasonal brand.", "still_holds": true, "last_checked": "2026-07-01" }
+      ],
+      "participants": ["p_priya", "p_kavya", "p_meera"],
+      "approver_id": "p_priya",
+      "decided_on": "2026-02-17",
+      "valid_from": "2026-03-01T00:00:00+05:30",
+      "valid_until": null,
+      "recorded_at": "2026-02-17T00:00:00+05:30",
+      "recorded_until": null,
+      "status": "active",
+      "confidence": "high",
+      "expected_outcome": "Reliable actives supply with contractual remedy and early visibility of lead-time drift.",
+      "actual_outcome": null,
+      "source_documents": ["doc_010"],
+      "supersedes": [],
+      "superseded_by": null,
+      "informed_by": ["dec_002"],
+      "context_differences_noted": [
+        "Solstice volume ~1/3 of Vanya's - below preferential pricing tier, different unit economics",
+        "Sun care actives have tighter stability spec - higher per-batch QA burden",
+        "Solstice is seasonal - a lead-time miss in Feb-March is far more damaging than in October; risk is not symmetric across the year"
+      ],
+      "sensitivity": "brand_confidential",
+      "acl_groups": ["g_sourcing", "g_solstice"]
+    },
+    {
+      "decision_id": "dec_008",
+      "brand_id": null,
+      "domain": "org",
+      "title": "Portfolio contribution-margin floor and brand review trigger",
+      "problem": "Brand wind-down calls were being made reactively and late, under emotional load, after teams had sunk years into a brand.",
+      "decision": "A brand enters formal 60-day review if contribution margin remains below 18% for three consecutive quarters after month 18 from launch. Assessment must include contracted supply unwind cost.",
+      "rationale": "A pre-agreed rule removes the individual from the decision and forces the call to be made on time rather than under pressure.",
+      "alternatives": [
+        { "option": "Continue case-by-case review", "why_rejected": "Produces late decisions made under emotional load." },
+        { "option": "Include unwind cost in the trigger itself", "why_rejected": "Would make the trigger complex and gameable; added to the assessment instead." }
+      ],
+      "assumptions": [
+        { "assumption": "18% over three quarters after month 18 is the right threshold.", "still_holds": true, "last_checked": "2026-03-05", "note": "Threshold to be reviewed annually." }
+      ],
+      "participants": ["p_vikram", "p_priya"],
+      "approver_id": "p_vikram",
+      "decided_on": "2026-03-05",
+      "valid_from": "2026-03-05T00:00:00+05:30",
+      "valid_until": null,
+      "recorded_at": "2026-03-05T00:00:00+05:30",
+      "recorded_until": null,
+      "status": "active",
+      "confidence": "medium",
+      "expected_outcome": "Brand review decisions made on schedule against a pre-agreed rule.",
+      "actual_outcome": null,
+      "source_documents": ["doc_009"],
+      "supersedes": [],
+      "superseded_by": null,
+      "sensitivity": "restricted",
+      "acl_groups": ["g_leadership"]
+    }
+  ],
+
+  "generalized_learnings": [
+    {
+      "learning_id": "gl_001",
+      "title": "Concentrating launch spend behind one hero SKU buys learning rate when awareness is near zero and budget is small",
+      "pattern": "Where unaided brand awareness is near zero AND the acquisition budget is small enough that splitting it puts per-SKU monthly media below creative-test readability, concentrating spend behind a single SKU buys a faster creative learning rate than a simultaneous multi-SKU launch.",
+      "conditions_under_which_it_held": [
+        "Unaided brand awareness near zero",
+        "Total monthly acquisition budget small relative to SKU count",
+        "Committed inventory does not expire within the launch window",
+        "D2C / marketplace channel, India, personal care"
+      ],
+      "conditions_under_which_it_may_not_hold": [
+        "Brand has existing awareness - range-signalling may then outweigh trust-building",
+        "Budget large enough to power parallel creative tests per SKU",
+        "Channel rewards range depth at the shelf (quick-commerce may differ from marketplace)",
+        "Working capital position cannot absorb deferred revenue from held-back SKUs"
+      ],
+      "what_did_NOT_transfer": "The assumption that sequencing SKUs compounds on the hero SKU's audience. It did not - the second SKU needed its own creative cycle and did not inherit the hero's conversion rate.",
+      "evidence_strength": "low",
+      "evidence_note": "n=1. One brand, one category, one launch window, no counterfactual arm. This is a prior to test, NOT a rule to apply.",
+      "derived_from_decisions": ["dec_006"],
+      "source_brand_redacted": true,
+      "ratified_by": "p_ananya",
+      "ratified_on": "2025-09-02",
+      "status": "active",
+      "sensitivity": "public_internal",
+      "acl_groups": ["g_all"]
+    },
+    {
+      "learning_id": "gl_002",
+      "title": "Select suppliers on delivered history and contractual remedy, not on quoted lead time",
+      "pattern": "Selecting a supplier primarily on unit cost and a QUOTED lead time, with no delivered performance history and no contractual remedy for lead-time failure, transfers the entire reliability risk to the brand. The realised cost of a lead-time failure (stockout, lost marketplace ranking, deferred launch) can exceed a double-digit percentage unit-cost saving within a single quarter.",
+      "conditions_under_which_it_held": [
+        "Single-source supply of a launch-critical input",
+        "Supplier had no delivered history with Think9",
+        "Contract contained no lead-time service credit or equivalent remedy",
+        "Brand was in a volume ramp with committed marketing spend"
+      ],
+      "conditions_under_which_it_may_not_hold": [
+        "Input is commoditised and rapidly re-sourceable",
+        "Buffer stock is cheap relative to unit cost delta",
+        "Supplier has verifiable delivered history with a comparable buyer"
+      ],
+      "practical_controls_that_followed": [
+        "Lead-time service credit written into the contract",
+        "Supplier scorecard established before the first PO, not after a problem appears",
+        "Lead-time assumption recorded explicitly so it can be checked later"
+      ],
+      "evidence_strength": "medium",
+      "evidence_note": "One reversal observed in depth (Vanya), one subsequent application (Solstice) whose outcome is not yet known. Directionally supported but not yet validated by a second completed cycle.",
+      "derived_from_decisions": ["dec_001", "dec_002"],
+      "source_brand_redacted": true,
+      "ratified_by": "p_priya",
+      "ratified_on": "2025-10-08",
+      "status": "active",
+      "sensitivity": "public_internal",
+      "acl_groups": ["g_all"]
+    }
+  ]
+}
