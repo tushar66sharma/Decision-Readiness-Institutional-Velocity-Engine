@@ -1,0 +1,66 @@
+# Think9 Brain prototype — Python 3.12
+#
+# The CORE prototype (agent state machine, hybrid retrieval, bitemporal reasoning,
+# permission enforcement, full test suite) needs only the first block. Everything
+# below it is optional and gated behind a config flag.
+
+# --- Web / API ---
+fastapi>=0.136,<0.142
+uvicorn[standard]>=0.34
+pydantic>=2.9,<3
+httpx>=0.27                 # required by fastapi.testclient
+
+# --- Testing ---
+pytest>=8.0
+pytest-asyncio>=0.24
+
+# ---------------------------------------------------------------------------
+# OPTIONAL: PostgreSQL 18 + pgvector backend (STORE_BACKEND=postgres)
+#
+# Optional, not unused: PostgresStore is implemented, wired into the API and
+# covered by 27 tests. Those tests SKIP with an explanatory reason when the driver
+# or the database is absent, so the core prototype still installs and passes with
+# the first block alone. Uncomment these two to run the production storage path.
+#
+# psycopg 3 over asyncpg — binary wheels on Windows (no build toolchain), better
+# pooler behaviour, and it is the driver LangGraph's checkpointer would require if
+# we ever reverse that decision, so no second driver ends up in the image.
+# ---------------------------------------------------------------------------
+psycopg[binary,pool]>=3.3,<4
+pgvector>=0.5,<0.6
+#
+# NOT required by PostgresStore, which issues plain SQL:
+# sqlalchemy[asyncio]>=2.0,<2.1   — an ORM would hide the permission predicate
+# alembic>=1.13                   — migrations, needed once the schema evolves
+
+# ---------------------------------------------------------------------------
+# OPTIONAL: real LLM synthesis (LLM_MODE=claude)
+# Never float this — model-parameter validation changes between generations.
+# ---------------------------------------------------------------------------
+# anthropic>=0.121,<0.122
+
+# ---------------------------------------------------------------------------
+# OPTIONAL: local embeddings / reranking (EMBEDDING_MODE=local, RERANK_ENABLED=true)
+# torch wheels are large (~200MB+). CPU-only is correct for this prototype.
+# ---------------------------------------------------------------------------
+# sentence-transformers>=5.7,<6
+# torch>=2.13,<3
+
+# ---------------------------------------------------------------------------
+# OPTIONAL: observability
+# Pin OTel instrumentation EXACTLY — pre-1.0 track, breaking changes between minors.
+# ---------------------------------------------------------------------------
+# opentelemetry-api>=1.44,<2
+# opentelemetry-sdk>=1.44,<2
+# opentelemetry-exporter-otlp-proto-http>=1.44,<2
+# opentelemetry-instrumentation-fastapi==0.65b0
+
+# ---------------------------------------------------------------------------
+# DELIBERATELY NOT INCLUDED
+#   langgraph — a fixed 8-node DAG does not justify langchain-core<2 plus four
+#               packages; see 06-tech-stack.md §6. Nodes already follow a
+#               LangGraph-shaped contract so migration stays mechanical.
+#   graphiti  — closest off-the-shelf bitemporal layer, but backs onto
+#               Neo4j/FalkorDB/Neptune and NOT Postgres, which would split the
+#               source of truth and forfeit PG18's WITHOUT OVERLAPS guarantee.
+# ---------------------------------------------------------------------------
