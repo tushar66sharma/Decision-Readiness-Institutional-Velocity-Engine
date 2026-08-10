@@ -1,0 +1,59 @@
+%% Think9 Brain - Data Ingestion Pipeline
+flowchart LR
+
+    subgraph MVP["MVP sources - start narrow, deliberately"]
+        M1["Google Drive<br/>meeting notes, memos,<br/>legal playbooks"]
+        M2["Slack<br/>selected channels only,<br/>not the whole workspace"]
+        M3["Meeting transcripts"]
+    end
+
+    subgraph LATER["Deferred - and why"]
+        L1["Notion / Confluence<br/><i>Phase 2 - add once extraction<br/>precision is proven</i>"]
+        L2["Jira / ERP / PLM<br/><i>Phase 3 - structured systems<br/>need different connectors</i>"]
+        L3["WhatsApp<br/><i>where many real decisions happen;<br/>needs a legal + consent review first</i>"]
+    end
+
+    M1 & M2 & M3 --> CONN
+
+    CONN["<b>Connector</b><br/>incremental via change cursor<br/>+ <b>ACL extraction</b>"]
+
+    CONN --> GATE{"ACL<br/>resolved?"}
+    GATE -->|no| QUAR["<b>QUARANTINE</b><br/>not indexed<br/>fail closed"]
+    GATE -->|yes| PARSE
+
+    PARSE["<b>Parse + normalise</b><br/>Unstructured (Apache-2.0)<br/>- do not build parsing"]
+    PARSE --> PII["<b>PII detect / redact</b><br/>DPDP erasure path must reach<br/>chunks AND vectors"]
+    PII --> INJ["<b>Injection-pattern scan</b><br/>flag for review"]
+    INJ --> CHUNK["<b>Chunk + contextualise</b><br/>prepend chunk-specific context<br/>(improves BOTH lexical and dense;<br/>late chunking would improve only dense)"]
+    CHUNK --> ACLP["<b>Project ACLs onto EVERY chunk</b><br/>⚠ the step most systems miss"]
+    ACLP --> EMB["<b>Embed</b><br/>EMBEDDING_DIM is config,<br/>never a hardcoded constant"]
+
+    EMB --> IDX[("Evidence units<br/>+ pgvector + tsvector<br/>+ ACL columns")]
+
+    IDX --> EXTRACT
+
+    subgraph WRITE["Decision extraction - the async write path"]
+        EXTRACT["<b>Decision Extraction Agent</b><br/>LLM Map-Reduce:<br/>one sandboxed sub-agent per document,<br/>constrained structured output"]
+        CAND["<b>Candidate DecisionRecord</b><br/>status: <b>provisional</b><br/>+ extraction_confidence"]
+        RATIFY{{"<b>HUMAN RATIFICATION</b><br/>named owner accepts / edits / rejects"}}
+        EXTRACT --> CAND --> RATIFY
+    end
+
+    RATIFY -->|accepted| MEM[("<b>Decision Memory</b><br/>status: active<br/>bitemporal")]
+    RATIFY -->|rejected| DROP["Discarded<br/>+ logged as training signal"]
+    RATIFY -->|edited| MEM
+
+    MEM --> EVENT[("Append-only event log<br/>immutable substrate")]
+
+    WHY["<b>Why start with 3 sources?</b><br/>Extraction precision is the make-or-break variable.<br/>Below ~70% precision users stop trusting the system<br/>and it becomes a document graveyard.<br/>Prove precision on a narrow, high-signal corpus<br/>BEFORE widening the funnel."]
+    MVP -.-> WHY
+
+    classDef human fill:#5c3a1a,stroke:#ffa64a,stroke-width:3px,color:#fff
+    classDef danger fill:#5c1a1a,stroke:#ff6b6b,stroke-width:2px,color:#fff
+    classDef store fill:#1a4a3a,stroke:#4affa6,stroke-width:2px,color:#fff
+    classDef future fill:#3a3a3a,stroke:#888,stroke-dasharray:5 5,color:#ccc
+
+    class RATIFY human
+    class QUAR danger
+    class IDX,MEM,EVENT store
+    class L1,L2,L3 future

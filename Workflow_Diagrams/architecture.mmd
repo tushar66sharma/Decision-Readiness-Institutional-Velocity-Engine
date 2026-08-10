@@ -1,0 +1,105 @@
+%% Think9 Brain - System Architecture
+%% MVP boundary is explicit: everything inside "Think9 Brain (modular monolith)"
+%% ships as ONE deployable. Dashed components are Phase 2+.
+flowchart TB
+
+    subgraph SRC["1 - Source Systems"]
+        direction LR
+        S1["Google Drive<br/><i>MVP</i>"]
+        S2["Slack<br/><i>MVP</i>"]
+        S3["Meeting transcripts<br/><i>MVP</i>"]
+        S4["Notion / Confluence<br/><i>Phase 2</i>"]
+        S5["Jira / ERP / PLM<br/><i>Phase 3</i>"]
+    end
+
+    subgraph CONN["2 - Connector Layer"]
+        C1["Connector + change cursor"]
+        C2["ACL Extractor<br/><b>fail closed:</b> no ACL, no index"]
+    end
+
+    subgraph BRAIN["Think9 Brain - modular monolith (single deployable)"]
+        direction TB
+
+        subgraph ING["3 - Ingestion Pipeline"]
+            I1["Normalise + parse"]
+            I2["PII detect / redact"]
+            I3["Injection-pattern scan<br/>quarantine on hit"]
+            I4["Chunk + contextualise"]
+            I5["Embed"]
+            I6["<b>ACL projection onto EVERY chunk</b>"]
+        end
+
+        subgraph EXT["4 - Decision Extraction - async write path"]
+            E1["Decision Extraction Agent<br/>LLM Map-Reduce, 1 doc per sandbox"]
+            E2["Entity + alias resolution"]
+            E3["Generalisation Agent"]
+            E4{{"HUMAN RATIFICATION<br/>required - no exceptions"}}
+        end
+
+        subgraph STORE["5 - Knowledge Store - PostgreSQL 18"]
+            direction LR
+            K1[("Decision Memory<br/>bitemporal")]
+            K2[("Evidence units<br/>+ ACL columns")]
+            K3[("pgvector HNSW")]
+            K4[("tsvector GIN")]
+            K5[("Lineage edges<br/>PROV-O")]
+            K6[("Append-only<br/>event log")]
+        end
+
+        subgraph ORCH["6 - Query Orchestrator - explicit state machine"]
+            direction TB
+            O1["1 Query Understanding <i>LLM</i>"]
+            O2["2 Permission Resolution <i>det.</i>"]
+            O3["3 Retrieval Planning <i>rules</i>"]
+            O4["4 Hybrid Retrieval"]
+            O5["5 Context Reconstruction"]
+            O6["6 Temporal Validation <i>det.</i>"]
+            O7["7 Contradiction Assessment"]
+            O8["8 Synthesis + Confidence"]
+            O1 --> O2 --> O3 --> O4 --> O5 --> O6 --> O7 --> O8
+        end
+
+        subgraph PLAT["7 - Platform Services"]
+            direction LR
+            P1["Permission Service"]
+            P2["Model Gateway<br/>provider-abstracted"]
+            P3["Audit Log<br/>immutable"]
+            P4["Observability<br/>OTel"]
+            P5["Eval Harness"]
+        end
+    end
+
+    subgraph UI["8 - Experience"]
+        U1["Decision Card UI"]
+        U2["Review Queue"]
+        U3["Slack surface<br/><i>Phase 2</i>"]
+    end
+
+    SRC --> C1 --> C2 --> ING
+    I1 --> I2 --> I3 --> I4 --> I5 --> I6
+    I6 --> K2 & K3 & K4
+    I6 --> E1 --> E2 --> E4
+    E3 --> E4
+    E4 -->|approved| K1
+    E4 -->|approved| K5
+    E4 -.->|rejected / edited| E1
+
+    K1 & K2 & K3 & K4 & K5 --> O4
+    O2 <--> P1
+    O1 & O5 & O7 & O8 <--> P2
+    ORCH --> P3
+    ORCH --> P4
+    O8 --> U1
+    E4 <--> U2
+    U1 -.->|feedback| P5
+    P5 -.->|regression gate| ORCH
+    ORCH --> K6
+
+    classDef mvp fill:#1a3a5c,stroke:#4a9eff,stroke-width:2px,color:#fff
+    classDef human fill:#5c3a1a,stroke:#ffa64a,stroke-width:3px,color:#fff
+    classDef store fill:#1a4a3a,stroke:#4affa6,stroke-width:2px,color:#fff
+    classDef future fill:#3a3a3a,stroke:#888,stroke-width:1px,stroke-dasharray:5 5,color:#ccc
+
+    class E4 human
+    class K1,K2,K3,K4,K5,K6 store
+    class S4,S5,U3 future

@@ -1,0 +1,72 @@
+%% Think9 Brain - Deployment
+%% MVP is a MODULAR MONOLITH. Extraction boundaries are marked but NOT taken.
+flowchart TB
+
+    subgraph DEV["Local development"]
+        D1["docker compose up<br/>- api (FastAPI)<br/>- db (pgvector/pgvector:0.8.6-pg18)<br/>- seed job"]
+        D2["LLM_MODE=mock by default<br/>-> deterministic, reproducible tests,<br/>demo runs with no API key"]
+    end
+
+    subgraph PROD["Production - Phase 1"]
+        direction TB
+        LB["Load balancer / TLS"]
+
+        subgraph APP["Think9 Brain - single deployable"]
+            direction LR
+            API["FastAPI app<br/>2+ replicas, stateless"]
+            subgraph MOD["Internal modules - future service seams"]
+                MM1["orchestrator"]
+                MM2["retrieval"]
+                MM3["ingestion"]
+                MM4["permissions"]
+            end
+        end
+
+        WORK["Async workers<br/>ingestion + extraction<br/>(scales independently<br/>- first true seam)"]
+
+        DB[("PostgreSQL 18<br/>+ pgvector 0.8.6<br/>primary + replica<br/>PITR backups")]
+
+        OBJ[("Object store<br/>raw documents")]
+
+        LB --> API
+        API --> DB
+        WORK --> DB
+        WORK --> OBJ
+        API --> OBJ
+    end
+
+    subgraph EXT["External"]
+        E1["Model Gateway<br/>-> Anthropic API<br/><i>provider-abstracted;<br/>model ID is one config value</i>"]
+        E2["Source systems<br/>Drive · Slack · transcripts"]
+        E3["OTel collector<br/>-> traces / metrics / logs"]
+    end
+
+    API --> E1
+    WORK --> E1
+    WORK <-- E2
+    APP --> E3
+    WORK --> E3
+
+    subgraph REGION["Data residency"]
+        R1["India region by default.<br/>DPDP S.16 uses a negative-list model, so<br/>transfer is permissive today but<br/>Government-restrictable.<br/><b>Deployment region stays a config parameter.</b>"]
+    end
+
+    subgraph SEAMS["What becomes a service later - and the trigger"]
+        S1["<b>Ingestion/extraction workers</b><br/>trigger: extraction throughput becomes<br/>the bottleneck (first and most likely)"]
+        S2["<b>Permission service</b><br/>trigger: adopting a Zanzibar-style store<br/>(SpiceDB/OpenFGA) for ListObjects at scale"]
+        S3["<b>Retrieval service</b><br/>trigger: reranking needs GPU, or<br/>query volume needs separate scaling"]
+        S4["<b>Model gateway</b><br/>trigger: multi-provider routing,<br/>per-team cost attribution"]
+    end
+
+    PROD --> SEAMS
+
+    NOTE["<b>Why a monolith for the MVP</b><br/>Four services would mean four deploy pipelines,<br/>four on-call surfaces and a distributed transaction<br/>across the ratification write path - to serve a<br/>system with no proven users yet.<br/>Modules are separated by interface, not by network.<br/>The seams are real; we simply have not cut them."]
+    SEAMS -.-> NOTE
+
+    classDef store fill:#1a4a3a,stroke:#4affa6,stroke-width:2px,color:#fff
+    classDef note fill:#3a3a1a,stroke:#ffd24a,stroke-width:1px,color:#fff
+    classDef future fill:#3a3a3a,stroke:#888,stroke-dasharray:5 5,color:#ccc
+
+    class DB,OBJ store
+    class NOTE,R1 note
+    class S1,S2,S3,S4 future

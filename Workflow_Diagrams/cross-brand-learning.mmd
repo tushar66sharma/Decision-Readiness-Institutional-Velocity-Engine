@@ -1,0 +1,59 @@
+%% Think9 Brain - Cross-Brand Learning
+%% The abstraction boundary is the whole point: Brand A's confidential record
+%% NEVER reaches Brand B. A ratified, de-identified PATTERN does.
+flowchart TB
+
+    subgraph A["Brand A tier - confidential"]
+        A1["<b>dec_006</b> Vanya: launch with one hero SKU<br/>brand_confidential"]
+        A2["<b>Outcome recorded</b> (doc_007, Aug 2025)<br/>payback week 11 · creative readability ~9 days<br/>BUT: sequencing-compounds assumption FAILED"]
+        A1 --> A2
+    end
+
+    A2 --> GEN
+
+    subgraph GEN["Generalisation - LLM proposes, human disposes"]
+        G1["<b>Generalisation Agent</b><br/>· strip brand + product identifiers<br/>· strip supplier / partner names<br/>· reduce to pattern + CONDITIONS under which it held<br/>· grade evidence strength by sample size<br/>· record what did NOT transfer"]
+        G2{{"<b>HUMAN RATIFICATION</b><br/>required - no exceptions<br/>ratified_by: p_ananya"}}
+        G1 --> G2
+    end
+
+    G2 -->|approved| GL
+
+    subgraph GL["Think9 portfolio tier - shared"]
+        L1["<b>gl_001</b> Concentrating launch spend behind one<br/>hero SKU buys learning rate WHEN awareness is<br/>near zero AND budget splits below test readability<br/><br/>evidence_strength: <b>LOW</b> (n=1, no counterfactual)<br/>source_brand_redacted: true"]
+    end
+
+    GL --> BQ
+
+    subgraph B["Brand B - Brewhaus"]
+        BQ["<b>Dev Sharma</b> (joined 6 days ago) asks:<br/><i>Has another Think9 brand run a range launch?</i>"]
+        BR["<b>Response</b>"]
+        BQ --> BR
+    end
+
+    BR --> PANEL
+
+    subgraph PANEL["<b>Context-Difference Panel</b> - the anti-cargo-cult control"]
+        direction TB
+        P1["<b>Pattern</b> + the conditions under which it held"]
+        P2["<b>How YOUR context differs</b><br/>· channel: quick-commerce vs marketplace<br/>&nbsp;&nbsp;(shelf may reward range depth differently)<br/>· category: beverages vs hair care<br/>· budget: Rs 6L / 4 SKUs = Rs 1.5L per SKU<br/>&nbsp;&nbsp;(near the same threshold, but unvalidated)"]
+        P3["<b>What did NOT transfer</b><br/>The sequencing-compounds assumption failed.<br/>The second SKU needed its own creative cycle."]
+        P4["<b>Evidence strength: LOW</b><br/>n=1. One brand, one category, one window.<br/><b>A prior to test, not a rule to apply.</b>"]
+        P5["<b>Recommendation</b><br/>Do not copy. Consider a 2-SKU compromise and<br/>validate the Rs 1.4L readability threshold that<br/>Vanya flagged in March 2025 and never validated."]
+    end
+
+    NOTE["<b>Why the panel is mandatory</b><br/>A system that says 'Brand A did X, so do X' is actively harmful.<br/>The failure mode of cross-brand learning is cargo-culting.<br/>Szulanski's 'internal stickiness' shows best practice does not<br/>transfer cleanly between units - context is part of the finding."]
+    PANEL -.-> NOTE
+
+    FORBID["<b>NEVER crosses the boundary</b><br/>· raw Brand A decision records<br/>· supplier names, unit costs, contract terms<br/>· brand-confidential evidence units<br/>· anything not ratified for the portfolio tier"]
+    A -.->|blocked| FORBID
+
+    classDef conf fill:#5c1a1a,stroke:#ff6b6b,stroke-width:2px,color:#fff
+    classDef human fill:#5c3a1a,stroke:#ffa64a,stroke-width:3px,color:#fff
+    classDef shared fill:#1a4a3a,stroke:#4affa6,stroke-width:2px,color:#fff
+    classDef guard fill:#3a3a1a,stroke:#ffd24a,stroke-width:1px,color:#fff
+
+    class A1,A2,FORBID conf
+    class G2 human
+    class L1 shared
+    class NOTE,P2,P3,P4 guard

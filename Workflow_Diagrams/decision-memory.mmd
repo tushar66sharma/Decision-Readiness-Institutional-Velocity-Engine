@@ -1,0 +1,100 @@
+%% Think9 Brain - Decision Memory data model
+%% Relations use PROV-O vocabulary where one already exists.
+erDiagram
+    BRAND ||--o{ DECISION : "made_for"
+    PERSON ||--o{ DECISION : "approves (accountable)"
+    PERSON }o--o{ DECISION : "participates_in"
+    DECISION ||--o{ ALTERNATIVE : "considered"
+    DECISION ||--o{ ASSUMPTION : "rests_on"
+    DECISION }o--o{ EVIDENCE_UNIT : "prov_used"
+    DECISION ||--o| OUTCOME : "resulted_in"
+    DECISION }o--o{ POLICY : "constrained_by"
+    DECISION |o--o| DECISION : "prov_wasRevisionOf (supersedes)"
+    DECISION |o--o| DECISION : "amends (predecessor stays active)"
+    DECISION }o--o{ DECISION : "conflicts_with (detected)"
+    DECISION ||--o{ GENERALIZED_LEARNING : "generalizes_to"
+    DOCUMENT ||--o{ EVIDENCE_UNIT : "chunked_into"
+    DOCUMENT }o--o{ ACL_ENTRY : "governed_by"
+    EVIDENCE_UNIT }o--o{ ACL_ENTRY : "governed_by (projected)"
+
+    DECISION {
+        uuid decision_id PK
+        uuid brand_id FK "null = portfolio-level"
+        text title
+        text problem "what question was being answered"
+        text decision "what was chosen"
+        text rationale "WHY - the field search cannot recover"
+        jsonb alternatives "option + why_rejected"
+        jsonb assumptions "assumption + still_holds + invalidated_by"
+        uuid approver_id FK "accountable human"
+        date decided_on
+        tstzrange valid_range "VALID TIME - PG18 WITHOUT OVERLAPS"
+        tstzrange recorded_range "TRANSACTION TIME - maintained by us"
+        enum status "provisional|active|superseded|retired|disputed"
+        enum confidence "high|medium|low"
+        float extraction_confidence "agent self-report"
+        text expected_outcome
+        text actual_outcome "backfilled later - the learning loop"
+        enum domain "sourcing|legal|product|marketing|pricing|ops|org"
+        enum sensitivity "public_internal|brand_confidential|restricted"
+        uuid superseded_by FK
+    }
+
+    ALTERNATIVE {
+        uuid alternative_id PK
+        text option
+        text why_rejected "the highest-value field in the schema"
+    }
+
+    ASSUMPTION {
+        uuid assumption_id PK
+        text assumption
+        bool still_holds "null = never validated"
+        date last_checked
+        uuid invalidated_by FK "the decision that broke it"
+    }
+
+    EVIDENCE_UNIT {
+        uuid evidence_id PK
+        uuid document_id FK
+        text content
+        vector embedding
+        tsvector lexical
+        int char_start "citation coordinates"
+        int char_end
+        text_array acl_groups "PROJECTED from parent document"
+        int permission_version "staleness check"
+    }
+
+    OUTCOME {
+        uuid outcome_id PK
+        text observed
+        date observed_on
+        bool matched_expectation
+        text what_did_not_transfer
+    }
+
+    GENERALIZED_LEARNING {
+        uuid learning_id PK
+        text pattern "brand identifiers stripped"
+        jsonb conditions_under_which_it_held
+        jsonb conditions_under_which_it_may_not_hold
+        text what_did_NOT_transfer
+        enum evidence_strength "high|medium|low"
+        text evidence_note "e.g. n=1, no counterfactual"
+        uuid ratified_by FK "human, mandatory"
+    }
+
+    POLICY {
+        uuid policy_id PK
+        text rule
+        tstzrange valid_range
+        uuid superseded_by FK
+    }
+
+    ACL_ENTRY {
+        uuid acl_id PK
+        text principal "group-grain preferred"
+        enum relation "viewer|editor|owner"
+        int permission_version
+    }

@@ -1,0 +1,115 @@
+%% Think9 Brain - Agent Orchestration
+%% An EXPLICIT STATE MACHINE, not a free-roaming agent loop.
+%% Green = deterministic code. Purple = LLM. Orange = human gate.
+stateDiagram-v2
+    direction TB
+
+    [*] --> QueryUnderstanding
+
+    QueryUnderstanding: 1 - Query Understanding <<LLM>>
+    note right of QueryUnderstanding
+        Parses NL to a typed QuerySpec.
+        Failure mode: over-narrows a vague query.
+        Guardrail: falls back to keyword mode,
+        never blocks the pipeline.
+    end note
+
+    QueryUnderstanding --> PermissionResolution
+
+    PermissionResolution: 2 - Permission Resolution <<deterministic>>
+    note right of PermissionResolution
+        NEVER skipped. FAIL CLOSED.
+        Resolves accessible-object set,
+        pushed into every retriever predicate.
+        A leak here is a failing test,
+        not a prompt problem.
+    end note
+
+    PermissionResolution --> Abstain: no accessible scope
+    PermissionResolution --> RetrievalPlanning
+
+    RetrievalPlanning: 3 - Retrieval Planning <<rules>>
+    note right of RetrievalPlanning
+        Rules, not an LLM. Intent maps to
+        retriever mix + k + time bounds.
+        An LLM here buys nothing and
+        costs determinism.
+    end note
+
+    RetrievalPlanning --> EvidenceRetrieval
+
+    EvidenceRetrieval: 4 - Evidence Retrieval <<hybrid>>
+    EvidenceRetrieval --> ContextReconstruction
+    EvidenceRetrieval --> Abstain: below evidence floor
+
+    ContextReconstruction: 5 - Context Reconstruction <<det + LLM>>
+    note right of ContextReconstruction
+        Deterministic assembly of the decision,
+        its lineage and evidence.
+        LLM only narrates what was assembled.
+        MUST NOT invent a decision that
+        was never ratified.
+    end note
+
+    ContextReconstruction --> TemporalValidation
+
+    TemporalValidation: 6 - Temporal Validation <<deterministic>>
+    note right of TemporalValidation
+        NEVER skipped. Resolves authority
+        at (as_of_valid, as_of_recorded).
+        Superseded records are labelled
+        BEFORE the model sees them.
+    end note
+
+    TemporalValidation --> ContradictionCheck
+
+    ContradictionCheck: 7 - Contradiction Assessment <<det + LLM>>
+    note right of ContradictionCheck
+        Deterministic code finds CANDIDATE pairs
+        (same scope, overlapping validity,
+        differing outcome).
+        LLM only ASSESSES whether the pair
+        genuinely conflicts.
+        Skipped entirely when no candidates -
+        keeps the expensive step off the
+        whole corpus.
+    end note
+
+    ContradictionCheck --> Synthesis
+
+    Synthesis: 8 - Synthesis + Confidence <<LLM + rules>>
+    note right of Synthesis
+        Citation-constrained: every claim
+        maps to a retrievable evidence unit.
+        Uncited assertions are SUPPRESSED,
+        not shown with a disclaimer.
+        No tool access. No network egress.
+    end note
+
+    Synthesis --> ConfidenceGate
+
+    state ConfidenceGate <<choice>>
+    ConfidenceGate --> HumanReview: legal/regulatory<br/>OR contradiction found<br/>OR confidence low<br/>OR high-impact
+    ConfidenceGate --> Respond: routine query,<br/>evidence sufficient
+
+    HumanReview: HUMAN REVIEW
+    note right of HumanReview
+        Routed to the accountable owner.
+        The system flags; it does not adjudicate.
+    end note
+
+    HumanReview --> Respond
+
+    Abstain: ABSTAIN - a first-class outcome
+    note right of Abstain
+        "I don't have enough evidence,
+        here is who would know."
+        Correct and valuable. Far better than
+        confident fabrication in a system whose
+        entire value is trustworthiness.
+    end note
+
+    Respond --> AuditLog
+    Abstain --> AuditLog
+    AuditLog: Immutable audit write
+    AuditLog --> [*]

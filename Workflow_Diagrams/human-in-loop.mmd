@@ -1,0 +1,72 @@
+%% Think9 Brain - Human-in-the-Loop
+%% The controlling principle: AI proposes, a NAMED HUMAN disposes.
+%% Historical KM systems failed as document graveyards. The mitigation is
+%% accountable curation, not a better model.
+flowchart TB
+
+    subgraph AUTO["AI acts autonomously - read-only, reversible"]
+        A1["Search and retrieve"]
+        A2["Summarise"]
+        A3["Reconstruct decision context"]
+        A4["Compare across brands"]
+        A5["DETECT candidate contradictions"]
+        A6["Identify precedent"]
+        A7["Draft a recommendation"]
+        A8["Propose a decision record"]
+    end
+
+    subgraph GATED["Requires a named human - writes to memory or carries risk"]
+        G1["<b>Ratify a decision record</b><br/>provisional -> active"]
+        G2["<b>Change authoritative memory</b><br/>supersede / retire / dispute"]
+        G3["<b>Publish a cross-brand learning</b>"]
+        G4["<b>Any legal or regulatory conclusion</b>"]
+        G5["<b>Adjudicate a contradiction</b><br/>the system FLAGS; it does not decide"]
+        G6["<b>High-impact recommendation</b><br/>one-way door, per Bezos Type 1"]
+    end
+
+    AUTO -.->|"never crosses<br/>unaided"| GATED
+
+    subgraph FLOW["Ratification workflow"]
+        direction TB
+        F1["Agent proposes<br/>status: <b>provisional</b><br/>+ extraction_confidence<br/>+ source citations"]
+        F2["<b>Routed to the accountable owner</b><br/>- the decision's approver if identifiable<br/>- else the domain owner<br/>- never a generic queue nobody owns"]
+        F3{{"Owner reviews"}}
+        F4["<b>Accept</b><br/>-> status: active<br/>-> enters retrieval"]
+        F5["<b>Edit then accept</b><br/>-> diff captured as training signal"]
+        F6["<b>Reject</b><br/>-> discarded, logged<br/>-> feeds extraction eval"]
+        F7["<b>Escalate</b><br/>-> to legal / leadership"]
+        F1 --> F2 --> F3
+        F3 --> F4
+        F3 --> F5
+        F3 --> F6
+        F3 --> F7
+    end
+
+    GATED --> FLOW
+
+    subgraph DESIGN["Design rules that keep this sustainable"]
+        D1["<b>Ratification must cost seconds, not minutes.</b><br/>One-click accept from Slack.<br/>If it takes 5 minutes, nobody does it,<br/>and memory goes stale - the #1 KM failure mode."]
+        D2["<b>Route to a person, never a queue.</b><br/>Unowned queues are where records go to die."]
+        D3["<b>Silence is NOT consent.</b><br/>Unratified records stay provisional and are<br/>clearly labelled as such in every response.<br/>(cf. doc_005: 'no response from Legal;<br/>proceeded to print' - exactly the failure<br/>we must not automate.)"]
+        D4["<b>Show the cost of not ratifying.</b><br/>Surface how many queries hit provisional<br/>records the owner has not confirmed."]
+    end
+
+    FLOW --> DESIGN
+
+    subgraph BIAS["Guarding against automation bias"]
+        B1["Confidence is displayed, never implied"]
+        B2["Evidence strength stated (n=1 says n=1)"]
+        B3["Abstention is a first-class outcome"]
+        B4["Every claim links to retrievable source"]
+        B5["Dissent recorded - if a participant<br/>disagreed, that survives in the record"]
+    end
+
+    DESIGN --> BIAS
+
+    classDef auto fill:#1a3a5c,stroke:#4a9eff,stroke-width:2px,color:#fff
+    classDef human fill:#5c3a1a,stroke:#ffa64a,stroke-width:3px,color:#fff
+    classDef rule fill:#3a3a1a,stroke:#ffd24a,stroke-width:1px,color:#fff
+
+    class A1,A2,A3,A4,A5,A6,A7,A8 auto
+    class G1,G2,G3,G4,G5,G6,F3 human
+    class D1,D2,D3,D4 rule
