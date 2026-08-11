@@ -1,0 +1,53 @@
+%% Think9 Brain - Permission Propagation and Injection Defence
+%% Two ORTHOGONAL requirements. EchoLeak (CVE-2025-32711) proved a
+%% permission-correct system can still exfiltrate.
+flowchart TB
+
+    subgraph PROP["A - Permission propagation: source to response"]
+        direction TB
+        S1["<b>Source system</b><br/>Slack channel membership · Drive sharing · Notion perms"]
+        S2["<b>Connector</b><br/>emits content + normalised ACL + change cursor<br/><b>ACL fetch fails -> DO NOT INDEX</b> (fail closed)"]
+        S3["<b>Normalise to relation tuples</b><br/>doc:vanya/sourcing-review#viewer@group:g_sourcing<br/><i>group-grain, not user-enumerated</i>"]
+        S4["<b>Chunking</b><br/>⚠ ACLs MUST be projected onto EVERY chunk row.<br/>This is where most home-grown RAG leaks.<br/>Embeddings inherit no permissions on their own."]
+        S5["<b>Index</b><br/>denormalised ACL columns + permission_version stamp<br/>vector index partitioned per brand"]
+        S6["<b>Retrieval</b><br/>ListObjects(user) -> predicate pushed INTO the SQL.<br/><b>Pre-filter, never post-filter</b> - post-trimming leaks<br/>via result counts and destroys ANN recall."]
+        S7["<b>Context assembly</b><br/>final re-check; permission_version older than<br/>the staleness SLO -> drop and refetch.<br/><i>This answers Zanzibar's 'new enemy' problem</i>"]
+        S8["<b>Response</b><br/>re-verify access at citation-render time<br/>+ immutable audit write"]
+        S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8
+    end
+
+    subgraph THREAT["B - Injection threat model"]
+        direction TB
+        T1["<b>The lethal trifecta</b> (Willison)<br/>1 private data access ✓ by design<br/>2 untrusted content ✓ unavoidable<br/>3 external communication -> <b>THIS is what we control</b>"]
+        T2["<b>Slack AI precedent (PromptArmor, 2024)</b><br/>Attacker posts injection in a public channel they<br/>alone inhabit -> retrieved into the same context as<br/>the victim's PRIVATE data.<br/><b>Slack called it 'intended behavior'.</b><br/>-> we cannot outsource this risk to the platform."]
+        T1 --> T2
+    end
+
+    subgraph DEF["C - Controls that actually work"]
+        direction TB
+        C1["<b>Egress allowlist as a capability grant</b><br/>synthesis node has NO tool access, NO network"]
+        C2["<b>No auto-rendered markdown images/links</b><br/>closes the documented exfiltration channel<br/>+ strict CSP"]
+        C3["<b>LLM Map-Reduce</b><br/>one isolated sub-agent per document,<br/>constrained structured output<br/>-> poisoned doc contained to its own sandbox"]
+        C4["<b>Plan-Then-Execute</b><br/>plan fixed BEFORE untrusted data is seen<br/>-> retrieved content cannot inject new steps"]
+        C5["<b>Injection-pattern scan at ingestion</b><br/>quarantine for review (defence in depth,<br/><b>not</b> a primary control)"]
+    end
+
+    subgraph NOTWORK["D - What does NOT work - stated openly"]
+        N1["✗ Injection-detection classifiers as a PRIMARY control<br/>Willison: '95% is very much a failing grade'<br/>Anthropic's own data: 0.1% attack success single-attempt,<br/><b>rising to 5-6% after 100 adaptive attempts</b><br/>'protection in the model layer... can't stand alone'"]
+        N2["✗ 'Ignore injected instructions' system prompts"]
+        N3["✗ Relying on source-platform permissions alone<br/>(EchoLeak: permission-correct, still exfiltrated)"]
+    end
+
+    THREAT --> DEF
+    DEF --> NOTWORK
+
+    HONEST["<b>Our honest position</b><br/>Prompt injection is NOT solved.<br/>CaMeL demonstrates provable resistance at a<br/>measured cost of ~7 points of task success<br/>(77% vs 84% on AgentDojo).<br/>We limit blast radius; we do not claim immunity."]
+    NOTWORK --> HONEST
+
+    classDef danger fill:#5c1a1a,stroke:#ff6b6b,stroke-width:2px,color:#fff
+    classDef good fill:#1a4a3a,stroke:#4affa6,stroke-width:2px,color:#fff
+    classDef warn fill:#3a3a1a,stroke:#ffd24a,stroke-width:2px,color:#fff
+
+    class N1,N2,N3,T2 danger
+    class C1,C2,C3,C4,S4 good
+    class HONEST,S7 warn

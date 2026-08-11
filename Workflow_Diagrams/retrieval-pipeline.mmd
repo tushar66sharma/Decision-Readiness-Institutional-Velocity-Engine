@@ -1,0 +1,49 @@
+%% Think9 Brain - Hybrid Retrieval Pipeline
+%% Key design point: permission AND temporal predicates are pushed INSIDE each
+%% retriever's SQL. Post-filtering an ANN result set silently destroys recall.
+flowchart TB
+
+    Q["User query<br/><i>Is the Solstice SPF claim still valid?</i>"]
+
+    Q --> QU["<b>Query Understanding</b> <i>LLM</i><br/>-> QuerySpec"]
+    QU --> QS["QuerySpec<br/>intent: validity_check<br/>entities: [Solstice, SPF claim]<br/>brand: solstice · domain: legal<br/>as_of_valid: now · as_of_recorded: now"]
+
+    QS --> PERM["<b>Permission Resolution</b> <i>deterministic</i><br/>ListObjects(user) -> allowed_scope<br/><b>fail closed</b>"]
+
+    PERM --> PLAN{"<b>Retrieval Planning</b><br/><i>rules, not LLM</i>"}
+
+    PLAN -->|all paths carry<br/>scope + time predicates| LEX["<b>Lexical</b><br/>tsvector GIN<br/>websearch_to_tsquery<br/>ts_rank_cd"]
+    PLAN --> DENSE["<b>Dense</b><br/>pgvector HNSW<br/>ef_search=100<br/>iterative_scan=relaxed"]
+    PLAN --> STRUCT["<b>Structured</b><br/>direct DecisionRecord<br/>lookup by entity/domain"]
+
+    LEX --> RRF
+    DENSE --> RRF
+    STRUCT --> RRF
+
+    RRF["<b>Reciprocal Rank Fusion</b> <i>deterministic</i><br/>score = SUM w / (k + rank)<br/>k tunable - Cormack's k=60 was a<br/>pilot artifact, not a constant"]
+
+    RRF --> RERANK{"Rerank enabled?"}
+    RERANK -->|"yes - top 20 only"| CE["Cross-encoder<br/><i>off by default; latency cost</i>"]
+    RERANK -->|no| GRAPH
+    CE --> GRAPH
+
+    GRAPH["<b>Graph Expansion</b> <i>deterministic</i><br/>WITH RECURSIVE over lineage edges<br/>-> supersession chain<br/>-> linked evidence<br/>-> related decisions"]
+
+    GRAPH --> TEMP["<b>Temporal Validation</b> <i>deterministic</i><br/>resolve authoritative-as-of<br/>(valid_time, recorded_time)"]
+
+    TEMP --> RECHECK["<b>Permission re-check at assembly</b><br/>answers Zanzibar's 'new enemy' problem<br/>stale ACL version -> drop + refetch"]
+
+    RECHECK --> EV["<b>Evidence Set</b><br/>authoritative record<br/>+ flag that predecessors exist<br/><i>never both records raw</i>"]
+
+    EV --> AGENT["Agent reasoning"]
+
+    NOTE["<b>Why not pass both records?</b><br/>EMNLP 2024 knowledge-conflicts survey:<br/>LLMs handle inter-context contradiction<br/>unreliably. So we resolve authority<br/>deterministically BEFORE the model sees it."]
+    NOTE -.-> EV
+
+    classDef det fill:#1a4a3a,stroke:#4affa6,stroke-width:2px,color:#fff
+    classDef llm fill:#3a1a5c,stroke:#a64aff,stroke-width:2px,color:#fff
+    classDef note fill:#3a3a1a,stroke:#ffd24a,stroke-width:1px,color:#fff
+
+    class PERM,RRF,GRAPH,TEMP,RECHECK,PLAN det
+    class QU,CE llm
+    class NOTE note

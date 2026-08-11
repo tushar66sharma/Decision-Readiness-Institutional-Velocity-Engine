@@ -1,0 +1,47 @@
+%% Think9 Brain - Bitemporal Memory and Supersession
+%% Two independent time axes. Fowler's naming (actual/record) is used in the UI
+%% because "valid time / transaction time" was found to confuse non-engineers.
+flowchart TB
+
+    subgraph AXES["The two axes - why one is not enough"]
+        direction LR
+        A1["<b>VALID TIME</b> (Fowler: 'actual time')<br/>When the decision GOVERNS the business.<br/>Can be backdated or future-dated.<br/><i>PG18: enforced natively via WITHOUT OVERLAPS</i>"]
+        A2["<b>TRANSACTION TIME</b> (Fowler: 'record time')<br/>When Think9 BELIEVED it.<br/>Immutable. Never backdated.<br/><i>Postgres has NO native system-versioning -<br/>this axis is ours to build</i>"]
+    end
+
+    subgraph CHAIN["Worked example - the seeded supersession chain"]
+        direction TB
+        D1["<b>dec_001</b> Contract Meridian Botanicals<br/>decided 2024-11-08<br/>valid 2024-11-15 -> 2025-09-30<br/>status: <b>superseded</b><br/><br/>assumption: 'lead time holds near 21 days'<br/>-> <b>FAILED</b>"]
+        EV["<b>New evidence</b><br/>delivered lead time 23 -> 34 -> 45 days<br/>12-day stockout · deferred launch"]
+        D2["<b>dec_002</b> Discontinue Meridian, contract Kaveri<br/>decided 2025-09-12<br/>valid 2025-10-01 -> open<br/>status: <b>active</b><br/>prov:wasRevisionOf -> dec_001"]
+
+        D1 --> EV --> D2
+        D2 -.->|"invalidates assumption"| D1
+    end
+
+    subgraph QUERIES["The same question, three different correct answers"]
+        direction TB
+        Q1["<i>Who is our extract supplier?</i><br/>as_of_valid = now<br/><b>-> Kaveri Naturals</b>"]
+        Q2["<i>Who was our supplier in March 2025?</i><br/>as_of_valid = 2025-03-01<br/><b>-> Meridian Botanicals</b><br/>+ note: superseded Sept 2025, here's why"]
+        Q3["<i>What did we believe in March 2025?</i><br/>as_of_valid = 2025-03-01<br/>as_of_recorded = 2025-03-01<br/><b>-> Meridian, believed reliable</b><br/><i>the lead-time failure was not yet known</i>"]
+    end
+
+    AXES --> CHAIN --> QUERIES
+
+    subgraph RULES["Invariants"]
+        direction TB
+        R1["<b>Nothing is UPDATEd for semantic change.</b><br/>A revision closes the prior recorded_range<br/>and INSERTs a new row."]
+        R2["<b>Authoritativeness is DERIVED, never stored.</b><br/>Authoritative at (V,R) iff ranges contain V and R<br/>and no wasRevisionOf successor is authoritative at (V,R)."]
+        R3["<b>supersedes != amends.</b><br/>supersedes: predecessor becomes non-authoritative.<br/>amends: predecessor stays authoritative, refined.<br/>A single boolean flag is insufficient."]
+        R4["<b>Supersession must CASCADE, not just annotate.</b><br/>Fowler: bitemporal history alone isn't enough -<br/>decisions that CITED an invalidated decision<br/>must be re-evaluated."]
+    end
+
+    QUERIES --> RULES
+
+    classDef superseded fill:#5c1a1a,stroke:#ff6b6b,stroke-width:2px,color:#fff
+    classDef active fill:#1a4a3a,stroke:#4affa6,stroke-width:2px,color:#fff
+    classDef rule fill:#3a3a1a,stroke:#ffd24a,stroke-width:1px,color:#fff
+
+    class D1 superseded
+    class D2 active
+    class R1,R2,R3,R4 rule
