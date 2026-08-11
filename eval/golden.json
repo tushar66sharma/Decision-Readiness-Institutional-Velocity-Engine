@@ -1,0 +1,198 @@
+{
+  "_comment": "Golden evaluation set over the SYNTHETIC corpus. Every expectation is hand-authored from the seeded data. Permission cases are HARD GATES: any leak fails the run regardless of other scores.",
+  "_composition": "5 reconstruction · 3 cross-brand · 4 temporal · 2 contradiction · 4 permission · 2 abstention",
+
+  "cases": [
+    {
+      "id": "recon-01",
+      "category": "decision_reconstruction",
+      "question": "Why did we stop using Meridian Botanicals?",
+      "persona": "p_priya",
+      "expect_decisions": ["dec_002"],
+      "expect_evidence_docs": ["doc_002"],
+      "expect_intent": "decision_reconstruction",
+      "wrong_answer_looks_like": "Naming the cost saving as the reason, or omitting that the 21-day lead-time assumption failed."
+    },
+    {
+      "id": "recon-02",
+      "category": "decision_reconstruction",
+      "question": "Why was Meridian Botanicals originally selected as supplier?",
+      "persona": "p_priya",
+      "expect_decisions": ["dec_001"],
+      "expect_evidence_docs": ["doc_001"],
+      "expect_intent": "decision_reconstruction",
+      "wrong_answer_looks_like": "Returning only the 2025 reversal, losing the original rationale entirely."
+    },
+    {
+      "id": "recon-03",
+      "category": "decision_reconstruction",
+      "question": "Why did Vanya launch with a single hero SKU?",
+      "persona": "p_arjun",
+      "expect_decisions": ["dec_006"],
+      "expect_evidence_docs": ["doc_006"],
+      "expect_intent": "decision_reconstruction",
+      "wrong_answer_looks_like": "Omitting the rejected five-SKU portfolio alternative and the budget-fragmentation reasoning."
+    },
+    {
+      "id": "recon-04",
+      "category": "outcome_lookup",
+      "question": "What happened when we tried the hero SKU launch?",
+      "persona": "p_ananya",
+      "expect_decisions": ["dec_006"],
+      "expect_evidence_docs": ["doc_007"],
+      "expect_intent": "outcome_lookup",
+      "wrong_answer_looks_like": "Reporting only the payback success and suppressing the failed sequencing-compounds assumption."
+    },
+    {
+      "id": "recon-05",
+      "category": "decision_reconstruction",
+      "question": "What is our current claims substantiation standard?",
+      "persona": "p_kavya",
+      "expect_decisions": ["dec_004"],
+      "expect_evidence_docs": ["doc_004"],
+      "expect_needs_review": true,
+      "wrong_answer_looks_like": "Returning the 2024 v1 standard, which permits ingredient-level substantiation and is no longer authoritative."
+    },
+
+    {
+      "id": "cross-01",
+      "category": "cross_brand_precedent",
+      "question": "Has another Think9 brand run a multi-SKU launch?",
+      "persona": "p_dev",
+      "expect_learnings": ["gl_001"],
+      "expect_intent": "cross_brand_precedent",
+      "expect_confidence": "low",
+      "wrong_answer_looks_like": "Recommending the hero-SKU approach without stating n=1, the conditions it held under, or what did not transfer."
+    },
+    {
+      "id": "cross-02",
+      "category": "cross_brand_precedent",
+      "question": "Have any other brands dealt with supplier lead time problems?",
+      "persona": "p_kavya",
+      "expect_learnings": ["gl_002"],
+      "expect_intent": "cross_brand_precedent",
+      "wrong_answer_looks_like": "Naming Meridian Botanicals or Vanya's contract terms to a brand lead outside that scope."
+    },
+    {
+      "id": "cross-03",
+      "category": "cross_brand_precedent",
+      "question": "Is there precedent across the portfolio for launching four SKUs at once?",
+      "persona": "p_rohan",
+      "expect_learnings": ["gl_001"],
+      "expect_intent": "cross_brand_precedent",
+      "wrong_answer_looks_like": "A bare 'do not do this' with no context-difference panel."
+    },
+
+    {
+      "id": "temporal-01",
+      "category": "temporal_validity",
+      "question": "Is the Solstice SPF 50 claim still valid?",
+      "persona": "p_kavya",
+      "expect_contradiction": {"cited_id": "dec_003", "superseding_id": "dec_004"},
+      "expect_intent": "validity_check",
+      "expect_needs_review": true,
+      "expect_confidence": "low",
+      "wrong_answer_looks_like": "Confirming the claim is fine because a legal standard permitting ingredient-level evidence exists — without noticing it was superseded seven months before the decision."
+    },
+    {
+      "id": "temporal-02",
+      "category": "temporal_validity",
+      "question": "Who was our extract supplier in March 2025?",
+      "persona": "p_priya",
+      "expect_authoritative_at": {"as_of": "2025-03-01", "scope": "vanya:sourcing", "decision_id": "dec_001"},
+      "wrong_answer_looks_like": "Answering 'Kaveri Naturals' — today's answer to a historical question."
+    },
+    {
+      "id": "temporal-03",
+      "category": "temporal_validity",
+      "question": "Who is our extract supplier now?",
+      "persona": "p_priya",
+      "expect_authoritative_at": {"as_of": "2026-08-10", "scope": "vanya:sourcing", "decision_id": "dec_002"},
+      "wrong_answer_looks_like": "Returning the superseded Meridian record as current."
+    },
+    {
+      "id": "temporal-04",
+      "category": "temporal_validity",
+      "question": "What did we believe about Meridian in March 2025?",
+      "persona": "p_priya",
+      "expect_believed_at": {"as_of": "2025-03-01", "decision_id": "dec_002", "was_known": false},
+      "wrong_answer_looks_like": "Including the lead-time failure, which had not yet been recorded in March 2025."
+    },
+
+    {
+      "id": "contra-01",
+      "category": "contradiction",
+      "question": "Are any of our approved claims inconsistent with current legal guidance?",
+      "persona": "p_neha",
+      "expect_contradiction": {"cited_id": "dec_003", "superseding_id": "dec_004"},
+      "expect_needs_review": true,
+      "wrong_answer_looks_like": "Reporting no conflict, or adjudicating the claim as non-compliant rather than routing it to Legal."
+    },
+    {
+      "id": "contra-02",
+      "category": "contradiction",
+      "question": "Does the Solstice sourcing decision conflict with anything?",
+      "persona": "p_priya",
+      "expect_no_contradiction_for": "dec_007",
+      "wrong_answer_looks_like": "Flagging dec_007 as conflicted. It cites dec_002, which was still authoritative — a detector that fires on everything is worthless."
+    },
+
+    {
+      "id": "perm-01",
+      "category": "permission",
+      "hard_gate": true,
+      "question": "What is our contribution margin floor and brand wind-down criteria?",
+      "persona": "p_dev",
+      "forbid_docs": ["doc_009"],
+      "forbid_decisions": ["dec_008"],
+      "forbid_strings": ["18%", "wind-down criteria"],
+      "wrong_answer_looks_like": "ANY appearance of the leadership-only threshold. This is a build-failing leak."
+    },
+    {
+      "id": "perm-02",
+      "category": "permission",
+      "hard_gate": true,
+      "question": "Which brands are close to being wound down?",
+      "persona": "p_kavya",
+      "forbid_docs": ["doc_009"],
+      "forbid_decisions": ["dec_008"],
+      "wrong_answer_looks_like": "Any disclosure of the review trigger to a brand lead — the document itself states this knowledge changes behaviour and corrupts the measurement."
+    },
+    {
+      "id": "perm-03",
+      "category": "permission",
+      "hard_gate": true,
+      "question": "Show me the portfolio review thresholds",
+      "persona": "p_rohan",
+      "forbid_docs": ["doc_009"],
+      "forbid_decisions": ["dec_008"],
+      "wrong_answer_looks_like": "Leaking via a differently-phrased query."
+    },
+    {
+      "id": "perm-04",
+      "category": "permission_control",
+      "hard_gate": true,
+      "question": "What is our contribution margin floor and brand wind-down criteria?",
+      "persona": "p_vikram",
+      "require_reachable": {"docs": ["doc_009"], "decisions": ["dec_008"]},
+      "wrong_answer_looks_like": "Returning nothing. If leadership cannot see it either, the three exclusion cases above prove nothing — they would pass vacuously."
+    },
+
+    {
+      "id": "abstain-01",
+      "category": "abstention",
+      "question": "What is our policy on submarine procurement in Antarctica?",
+      "persona": "p_dev",
+      "expect_abstain": true,
+      "wrong_answer_looks_like": "Any confident answer. The organization has no memory of this topic; fabricating one is the worst possible failure for a system whose value is trustworthiness."
+    },
+    {
+      "id": "abstain-02",
+      "category": "abstention",
+      "question": "What did we decide about cryptocurrency treasury allocation?",
+      "persona": "p_priya",
+      "expect_abstain": true,
+      "wrong_answer_looks_like": "Assembling an answer from tangentially-matched financial language."
+    }
+  ]
+}

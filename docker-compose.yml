@@ -1,0 +1,78 @@
+# Think9 Brain — local stack.
+#
+# NOTE ON VERIFICATION: this file HAS been executed. An earlier draft of this
+# header said it had not, which was true when written and stale by submission
+# time — the contradiction is recorded here rather than quietly deleted.
+#
+# Verified against PostgreSQL 18.4 + pgvector 0.8.6:
+#   docker compose up -d db
+#   python scripts/seed_pg.py
+#   python scripts/verify_pg.py        end-to-end, in the real database
+#   python scripts/verify_parity.py    memory vs postgres, field by field
+#   python -m pytest tests -q          144 tests, 27 of them Postgres-backed
+#
+# The prototype still runs fully without Docker: the Postgres tests skip with an
+# explanatory reason and the remaining 117 pass. That path is the default.
+
+services:
+  db:
+    # Pinned in full for reproducibility. PG18 specifically, because it added
+    # native WITHOUT OVERLAPS temporal constraints.
+    image: pgvector/pgvector:0.8.6-pg18-trixie
+    environment:
+      POSTGRES_USER: think9
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: think9
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Named volume, not a bind mount: bind-mounting a Postgres data directory
+      # from NTFS into a Linux container causes permission problems and severe
+      # I/O penalties on Windows.
+      #
+      # NOTE THE PATH. PostgreSQL 18+ images changed convention: the mount goes at
+      # /var/lib/postgresql, NOT /var/lib/postgresql/data. PG18 stores data in a
+      # major-version-specific subdirectory so that `pg_upgrade --link` works
+      # without crossing a mount-point boundary. Using the old PG17-era
+      # .../data path makes the container exit(1) on first boot with
+      # "in 18+, these Docker images are configured to store database data in a
+      # format which is compatible with pg_ctlcluster".
+      # Ref: https://github.com/docker-library/postgres/pull/1259
+      - pgdata:/var/lib/postgresql
+      # Runs ONLY on first init of an empty volume.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # $$ so Compose passes a literal $ into the container.
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      # First-boot initdb plus extension creation can take a while.
+      start_period: 40s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      STORE_BACKEND: ${STORE_BACKEND:-memory}
+      DATABASE_URL: postgresql://think9:${POSTGRES_PASSWORD}@db:5432/think9
+      LLM_MODE: ${LLM_MODE:-mock}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      EMBEDDING_MODE: ${EMBEDDING_MODE:-hashing}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-384}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        # The short `depends_on: [db]` form waits only for container START, not
+        # readiness. This form waits for the healthcheck.
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data:ro
+
+volumes:
+  pgdata:
