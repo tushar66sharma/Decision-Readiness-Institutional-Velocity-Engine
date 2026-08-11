@@ -1,10 +1,10 @@
-# Think9 Brain — Prototype
+# Decision-Readiness-Institutional-Velocity-Engine- Prototype
 
 A working demonstration of decision reconstruction, cross-brand precedent transfer,
 bitemporal validity reasoning, and permission-aware retrieval.
 
 **All data is synthetic.** Every brand, person, supplier, and event was invented for
-this prototype. No real or confidential Think9 information is represented.
+this prototype. No real or confidential organizational information is represented.
 
 ---
 
