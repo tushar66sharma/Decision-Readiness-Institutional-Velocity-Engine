@@ -6,6 +6,9 @@ bitemporal validity reasoning, and permission-aware retrieval.
 **All data is synthetic.** Every brand, person, supplier, and event was invented for
 this prototype. No real or confidential organizational information is represented.
 
+## 🎥 Project Demo
+
+[Watch the Project Demo and other documentation](https://drive.google.com/drive/folders/1f3_ZF8ZLSq4YSE-jBYRcbO92ukYjbOAI?usp=drive_link)
 ---
 
 ## What this proves, and what it doesn't
